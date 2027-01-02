@@ -36,7 +36,7 @@ pnpm workspace monorepo with 4 packages:
 
 ```bash
 pnpm install && pnpm build    # Build all packages
-pnpm vitest run               # Run all tests (~3632 tests)
+pnpm vitest run               # Run all tests
 pnpm build:sea:mcp            # SEA binary for MCP server
 pnpm build:sea:dream          # SEA binary for dream pipeline
 pnpm build:sea:skills         # SEA binary for skills CLI
@@ -56,19 +56,6 @@ npx vite --port 1420 &        # UI on :1420
 
 Both processes read the same auto-generated bearer token from `~/OpenPulseAI/ui-token` (`packages/ui/dev-token.ts`) — whichever starts first creates it, so there's no required startup order. `server.ts`'s `/api` guard is always on (no more "unset token → open").
 
-## Current state
-
-- 4 packages, 3632 tests passing
-- MCP server works with Claude Desktop (one-click setup from Settings page)
-- Wiki-style dream pipeline with multi-tag classification and cross-references
-- Orchestrator with visual Schedule page and barrier-based auto-triggering
-- BYOM model picker (Anthropic/OpenAI/Gemini/Ollama with live API validation)
-- Security scanner for untrusted skills
-- Light/dark/system theme toggle
-- Tauri v2 desktop wrapper built (needs end-to-end testing)
-- Phase 3 wiki quality: append/patch synthesis for project/source-summary pages (`onPatchOutcome`/`patchSynthesis` result field), fact-store hygiene (dedup-on-ingest, supersession, compaction), per-item review selection on the Review page (checkbox per pending update + select-all, not just "Approve All"/"Reject All" — see `packages/ui/src/pages/review.ts`), self-organizing lint checks (`packages/dream/src/lint-*.ts`: broken links, orphans, schema compliance, stale pages, duplicate dated sections, low-value/near-duplicate/low-provenance pages, pages with no inbound links, possibly-stale claims, coverage gaps), and query-back (`query_memory`/`chat_with_pulse` propose a durable-knowledge concept page from a query/chat answer, deduped against already-pending query-back proposals via `packages/mcp-server/src/tools/query-back.ts`). Note: `_lint.md`'s two "missing concept page" signals are distinct — "concept candidates" are terms seen often in classification (raw entry-mention frequency, ≥3 entries, tracked in `_concept-candidates.json`), while "coverage gaps" are dangling `[[wiki-links]]` referenced by ≥3 *themes* with no page yet (computed fresh each lint run from the link graph, `COVERAGE_GAP_MIN_MENTIONS` in `lint-structural.ts`) — same threshold, different data source.
-- Phase 4 Aigis bridge: outbound MCP connection to aigis.bio (Settings page "Connect Aigis" card — endpoint/token/enabled, gated on a valid https endpoint both at the runtime level and in the Settings/Schedule display so an invalid endpoint never shows as "enabled" while silently no-op'ing), a scheduled review-gated rollup pipeline (`packages/dream/src/aigis-rollup.ts`, orchestrator-scheduled, drafts a pending update for human approval — never auto-submits), and submit-on-approval (approving an `aigisRollup`-kind pending update posts it to aigis.bio via the configured submit tool, recorded in `vault/aigis/submissions.jsonl` with a Settings-page retry affordance for failed/skipped attempts).
-
 ## Design docs
 
 - `docs/superpowers/specs/2026-04-17-wiki-maturity-v2-design.md` — Phase 3 wiki quality (patch synthesis, fact store, lint, query-back)
@@ -76,7 +63,3 @@ Both processes read the same auto-generated bearer token from `~/OpenPulseAI/ui-
 - `docs/superpowers/specs/2026-04-05-scheduler-orchestrator.md` — orchestrator design
 - `docs/superpowers/specs/2026-04-04-byom-model-picker.md` — BYOM design
 - `TODO.md` — project backlog
-
-## What's next
-
-See `TODO.md` for full backlog. Key items: theme lint/health check, cross-theme classification improvements, system tray, AI-guided skill setup, Tauri parity.
